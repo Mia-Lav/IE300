@@ -1,5 +1,15 @@
 def doublefactorial(x):
-  if x <= 1:
-    return 1
-  else:
-    return x * doublefactorial(x-2)
+  result = 1
+  for i in range(x,0,-2):
+    result *= i
+  return result
+
+myList = [5,15,12,8,6]
+
+doubleFactorialList = []
+
+for num in myList:
+  result = doublefactorial(num)
+  doubleFactorialList.append(result)
+print(myList)
+print(doubleFactorialList)
