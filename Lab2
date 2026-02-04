@@ -4,6 +4,6 @@ df = pd.read_csv("fakegrades.csv")
 
 df=df.dropna(how="any")
 
-df["AverageGrade"] = (df["Exam 1"]) + (df["Exam 2"])/2
+df["AverageGrade"] = ((df["Exam 1"]) + (df["Exam 2"]))/2
 
 df[df["AverageGrade"] >= 93]
