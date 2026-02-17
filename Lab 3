@@ -1,0 +1,90 @@
+import matplotlib.pyplot as plt
+import numpy as np
+
+#e^x plot
+
+x_axis=np.arange(0,5.1,0.1)
+y_axis=[np.exp(x) for x in x_axis]
+
+plt.plot(x_axis, y_axis)
+plt.show()
+
+#adding tick marks, colors, legends and labels
+plt.xlabel("x")
+plt.ylabel("$e^x$")
+plt.plot(x_axis, y_axis)
+plt.plot(x_axis, y_axis, 'r')
+plt.plot(x_axis, y_axis, 'rx')
+plt.plot(x_axis, y_axis, 'b--')
+plt.show() 
+
+#2-plots w/sin and cosine
+x_axis = np.arange(0, 6.3, 0.1)
+sinx = [np.sin(x) for x in x_axis]
+cosx = [np.cos(x) for x in x_axis]
+
+plt.plot(x_axis, sinx)
+plt.plot(x_axis, cosx)
+
+
+#adding legends and grid
+plt.plot(x_axis, sinx, label="$sin(x)$")
+plt.plot(x_axis, cosx, label="$cos(x)$")
+plt.legend(loc="lower left")
+plt.grid()
+
+plt.show() 
+
+#Bar plot for languages + color + ticks + limits
+users = [13000, 26000, 52000, 30000, 9000] 
+x_axis = np.arange(len(users))
+plt.bar(x_axis, users)
+plt.bar(x_axis, users, color='r', alpha=0.5, align="edge")
+tick_locations = [value+0.4 for value in x_axis]
+plt.xticks(tick_locations, ["Java", "C++", "Python", "Ruby", "Clojure"])
+plt.bar(x_axis, users, color='r', alpha=0.5, align="edge")
+
+plt.title("Popularity of Programming Languages")
+plt.xlabel("Programming Language")
+plt.ylabel("Number of People Using Programming Languages")
+tick_locations = [value+0.4 for value in x_axis]
+plt.xticks(tick_locations, ["Java", "C++", "Python", "Ruby", "Clojure"])
+plt.bar(x_axis, users, color='r', alpha=0.5, align="edge")
+
+plt.xlim(-2, 7)
+tick_locations = [value+0.4 for value in x_axis]
+plt.xticks(tick_locations, ["Java", "C++", "Python", "Ruby", "Clojure"])
+plt.bar(x_axis, users, color='r', alpha=0.5, align="edge")
+
+plt.show()
+
+
+#Pandas w/labdemo
+import pandas as pd
+df=pd.read_csv("Labdemo.csv")
+grouped_df=df.groupby(['custName'])
+o_df = grouped_df["orderQty"].sum()
+o_df.head()
+
+names=list(o_df.index.values)
+x_axis=np.arange(len(names))
+y_axis=list(o_df.values)
+plt.title("Total order sizes per customer")
+plt.xlabel("Customer names")
+plt.ylabel("Total order sizes")
+plt.ylim(0,200)
+tick_locations = [value+0.4 for value in x_axis]
+plt.xticks(tick_locations, names)
+plt.bar(x_axis, y_axis, color='b', align="edge")
+plt.savefig("CustomerOrders.eps", dpi=300)
+
+plt.show()
+
+#Scatter plot
+import random
+n=100
+x_axis = np.arange(n)
+data = [random.random() for value in x_axis]
+plt.scatter(x_axis, data, marker="o", facecolors="red", edgecolors="black",alpha = .65)
+plt.scatter(x_axis, data, marker="o", facecolors="red", edgecolors="black",alpha = .65, s=x_axis)
+plt.show()
