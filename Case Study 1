@@ -1,0 +1,64 @@
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+df = pd.read_csv("FlightTime.csv")
+
+##1 ignoring any observations without a recorded departure or arrival time. Some times are recorded incorrectly resulting in incorrect flight time.
+df=df.dropna(how="any")
+
+## 1 For any flight time less than 230 minutes, delete the observations
+df = df[df["Flight Time"] >= 230]
+
+## 1 find Flight Time: The difference between the departure time and arrival time.
+df["Flight Time"] = df["Arrival Time"] - df["Departure Time"]
+
+#find average Flight Time: The average time an airline takes to complete the route.
+average_flight_time = df["Flight Time"].mean()
+
+##2
+#Calculate the number of observations in your dataset.
+num_observations = len(df)
+
+##3
+#define variables
+d = 1741.16
+lori = -87.90
+ldes = -118.41
+
+Target_Flight_Time = 0.117 * d + .517 * (lori - ldes) + 20
+
+##4
+#You will need to get the average of the departure and arrival delays and add it to the target flight time. 
+
+avg_depart_delay = df["Departure Delay"].mean()
+avg_arrive_delay = df["Arrival Delay"].mean()
+
+avg_route_time = Target_Flight_Time + avg_depart_delay + avg_arrive_delay
+
+##5
+#Calculate the time added for each airline and determine which airline have the lowest time added. Note, you will need to calculate the average flight time for each airline.
+
+airline_performance = df.groupby('Carrier').agg(
+    avg_depart_delay=('Departure Delay', 'mean'),
+    avg_arrive_delay=('Arrival Delay', 'mean'),
+    avg_route_time=('Flight Time', 'mean')
+)
+
+airline_performance['Time Added'] = airline_performance['avg_depart_delay'] + airline_performance['avg_arrive_delay']
+
+lowest_time_airline = airline_performance.loc[airline_performance['Time Added'].idxmin()]
+
+
+##Analysis 2
+#Make matlab bar graph
+
+plt.figure(figsize=(10, 6))
+airline_performance['Time Added'].plot(kind='bar', color='skyblue')
+plt.title('Time Added by Airline')
+plt.xlabel('Airline Carrier')
+plt.ylabel('Time Added (minutes)')
+plt.xticks(rotation=45)
+plt.grid(axis='y', linestyle='--')
+plt.tight_layout()
+plt.show()
