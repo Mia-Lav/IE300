@@ -1,0 +1,138 @@
+import pandas as pd
+
+
+## EXERCISE 1
+df_1 = pd.read_csv('/content/exercise1.csv')
+df_1 = df_1.rename(columns={'Airline': 'Carrier'})
+
+#define what we are looking for by category
+
+query = {
+    "Origin": "SEA",
+    "Destination": "ATL",
+    "Carrier": "WN",
+    "Weather": "Good"
+}
+
+#have it count and read how many Y or N in the delay column then get the #
+
+df_Y = df_1[df_1["Delay"] == "Y"]
+df_N = df_1[df_1["Delay"] == "N"]
+
+n_Y = len(df_Y)
+n_N = len(df_N)
+
+# probabilities given total
+total = len(df_1)
+
+P_Y = n_Y / total
+P_N = n_N / total
+
+#using equation 7 to define 'm-estimate'
+m = 4
+
+def m_estimate(n_hat, n_c, k):
+    return (n_hat + m*(1/k)) / (n_c + m)
+
+#loop through Y and N to modify score_Y and score_N
+features = ["Origin", "Destination", "Carrier", "Weather"]
+
+score_Y = P_Y
+score_N = P_N
+
+for feature in features:
+    value = query[feature]
+
+    #Y
+    n_hat_Y = len(df_Y[df_Y[feature] == value])
+    k = df_1[feature].nunique()
+    prob_Y = m_estimate(n_hat_Y, n_Y, k)
+    score_Y *= prob_Y
+
+    #N
+    n_hat_N = len(df_N[df_N[feature] == value])
+    prob_N = m_estimate(n_hat_N, n_N, k)
+    score_N *= prob_N
+
+#creating conditional probabilities for Y and N
+total_score = score_Y + score_N
+
+P_Y_given_X = score_Y / total_score
+P_N_given_X = score_N / total_score
+
+#Determining if Y or N is more plausible
+if score_Y > score_N:
+    prediction = "Y"
+else:
+    prediction = "N"
+
+print("P(Y|X):", P_Y_given_X)
+print("P(N|X):", P_N_given_X)
+print("Prediction:", prediction)
+
+## EXERCISE 2
+df = pd.read_csv('FlightTime.csv')
+
+##1 ignoring any observations without a recorded departure or arrival time. Some times are recorded incorrectly resulting in incorrect flight time.
+df=df.dropna(how="any")
+
+#5.1 b
+df['Total Delay'] = df['Departure Delay'] + df['Arrival Delay']
+
+#5.1 c
+df['Is Delayed'] = df['Total Delay'].apply(lambda x: 'Y' if x > 15 else 'N')
+
+display(df.head())
+
+## EXERCISE 3
+df3_Y = df[df["Is Delayed"] == "Y"]
+df3_N = df[df["Is Delayed"] == "N"]
+
+n3_Y = len(df3_Y)
+n3_N = len(df3_N)
+
+total3 = len(df)
+
+P3_Y = n3_Y / total3
+P3_N = n3_N / total3
+
+features = ["Origin", "Destination", "Carrier"]
+
+m = 3
+def m_estimate(n_hat, n_c, k, m):
+    return (n_hat + m*(1/k)) / (n_c + m)
+
+def predict(query):
+    score_Y = P3_Y
+    score_N = P3_N
+
+    for feature in features:
+        value = query[feature]
+        k = df[feature].nunique()
+#Y
+        n_hat_Y = len(df3_Y[df3_Y[feature] == value])
+        prob_Y = m_estimate(n_hat_Y, n_Y, k, m)
+        score_Y *= prob_Y
+#N
+        n_hat_N = len(df3_N[df3_N[feature] == value])
+        prob_N = m_estimate(n_hat_N, n_N, k, m)
+        score_N *= prob_N
+
+    total_score = score_Y + score_N
+    P_Y_given_X = score_Y / total_score
+    P_N_given_X = score_N / total_score
+
+    prediction = "Y" if score_Y > score_N else "N"
+    
+    print("\n--- Prediction ---")
+    print("Input:", query)
+    print("P(Y|X):", round(P_Y_given_X, 4))
+    print("P(N|X):", round(P_N_given_X, 4))
+    print("Prediction:", prediction)
+
+    return P_Y_given_X, P_N_given_X, prediction
+
+predict({"Origin":"JFK","Destination":"LAS","Carrier":"AA"})
+predict({"Origin":"JFK","Destination":"LAS","Carrier":"B6"})
+predict({"Origin":"SFO","Destination":"ORD","Carrier":"VX"})
+predict({"Origin":"SFO","Destination":"ORD","Carrier":"WN"})
